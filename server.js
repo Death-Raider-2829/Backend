@@ -14,16 +14,16 @@ let str = "";
 const notes = [
     {
         "id" : "1",
-        "desc" : "Note 1"
+        "text" : "Note 1"
     },
     
     {
         "id" : "2",
-        "desc" : "Note 2"
+        "text" : "Note 2"
     },
     {
         "id" : "3",
-        "desc" : "Note 3"
+        "text" : "Note 3"
     },
 ];
 
@@ -58,14 +58,22 @@ const server = http.createServer((req, res) => {// Forgot this as well
                         notes.append(str);
                     }
                     catch(error){
+                        res.writeHead(400, {
+                            "content-type" : "error"
+                        });
+                        res.end(JSON.stringify({"status" : "401"}))
                         console.log(`Error : ${error}`);
+
                     }
                 })
         }
     }
 
     else{
-        res.setHeader(401);
+        res.writeHead(404, {
+            "content-type" : "error"
+        });
+        res.end(JSON.stringify({"status" : "404"}))
     }
     // Do not know the last post request as well
 })
