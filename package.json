@@ -1,5 +1,8 @@
 {
   "dependencies": {
     "node": "^26.14.0"
+  },
+  "scripts": {
+    "dev" : " node localHost:127.0.0.0"
   }
 }
