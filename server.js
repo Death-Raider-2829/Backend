@@ -10,20 +10,21 @@ const host = '127.0.0.1'
 
 const notes = [ // Had thought ids started from 0
     {
-        "id" : 0,
+        "id" : 1,
         "text" : "Note 1"
     },
     
     {
-        "id" : 1,
+        "id" : 2,
         "text" : "Note 2"
     },
     {
-        "id" : 2,
+        "id" : 3,
         "text" : "Note 3"
     },
 ];
 
+let newId = 4;
 const server = http.createServer((req, res) => {// Forgot this as well
     const url = req.url; // I do know there is a req.url... sent with the body
     //const body = JSON.parse(req.on('end')) // Ik the body sent over the browser is plain text. We have to convert it to JSON
@@ -62,13 +63,14 @@ const server = http.createServer((req, res) => {// Forgot this as well
 
                         if(sentData.text == undefined) throw new Error("Data structuring is wrong");
                         if(Object.keys(sentData).length != 1) throw new Error("Data sent has more fields than Expected");
-                        if(typeof(sentData.text) === "string" || sentData.text.trim() != "") throw new Error("Data is not in desired format");
+                        if(typeof sentData.text !== "string" || sentData.text.trim() != "") throw new Error("Data is not in desired format");
                         
                         const newData = {
-                            "id" : notes.length,
+                            "id" : newId,
                             "text" : sentData.text
                         }
-                        notes.push();
+                        newId++;
+                        notes.push(newData);
                         res.writeHead(201,{
                             "content-type" : "application/json"
                         });
