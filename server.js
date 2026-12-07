@@ -1,6 +1,7 @@
 const http = require('node:http') // forgot from here : (
 const { Server } = require('node:http');
 const { json } = require('node:stream/consumers');
+const { snapshot } = require('node:test');
 
 const host = '127.0.0.1'
 
@@ -49,16 +50,25 @@ const server = http.createServer((req, res) => {// Forgot this as well
             let str = "";
                 req.on('data', (data) => { // req.on is an event handler.... 'data' triggers req.on whenever data is sent and 'end' triggers req.on at the end of said data parsing
                     try{
-                        str = data;
+                        str += data;
                     }
                     catch(error){
                         console.error(error);
                     }
                 }).on('end', () => {
                     try{
-                        if(str === "") throw new Error("String is Empty!");
+                        if(str === "") throw new Error("No data is Sent!");
+                        
+                        let sentData = JSON.parse(str);
 
-                        notes.push(JSON.parse(str));
+                        if(sentData == {}) throw new Error("Data sent is Empty");
+                        if(sentData.id == undefined || sentData.text == undefined) throw new Error("Data structuring is wrong");
+                        if(Object.keys(sentData).length != 2) throw new Error("Data sent has more fields than Expected"); 
+                        
+                        notes.push({
+                            "id" : sentData.id,
+                            "text" : sentData.text
+                        });
                         res.writeHead(201,{
                             "content-type" : "application/json"
                         });
