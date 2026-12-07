@@ -1,4 +1,3 @@
-const { error } = require('node:console');
 const http = require('node:http') // forgot from here : (
 const { Server } = require('node:http');
 const { json } = require('node:stream/consumers');
@@ -8,8 +7,6 @@ const host = '127.0.0.1'
 // Server.listen(host, (req,res) =>{ \\ Initially written
 //     req.send("Port is listening");
 // })
-
-let str = "";
 
 const notes = [
     {
@@ -45,21 +42,31 @@ const server = http.createServer((req, res) => {// Forgot this as well
             res.writeHead(200, {
                 'content-type' : 'application/json'
             })
-            res.end(notes);
+            res.end(JSON.stringify(notes));
         }
 
         else if(req.method === 'POST'){
+            let str = "";
                 req.on('data', (data) => { // req.on is an event handler.... 'data' triggers req.on whenever data is sent and 'end' triggers req.on at the end of said data parsing
-                    str = JSON.parse(data);
+                    try{
+                        str = data;
+                    }
+                    catch(error){
+                        console.error(error);
+                    }
                 }).on('end', () => {
                     try{
-                        if(str === "") throw new error("String is Empty!");
+                        if(str === "") throw new Error("String is Empty!");
 
-                        notes.append(str);
+                        notes.push(JSON.parse(str));
+                        res.writeHead(201,{
+                            "content-type" : "application/json"
+                        });
+                        res.end('Push Successful');
                     }
                     catch(error){
                         res.writeHead(400, {
-                            "content-type" : "error"
+                            "content-type" : "application/json"
                         });
                         res.end(JSON.stringify({"status" : "401"}))
                         console.log(`Error : ${error}`);
@@ -71,7 +78,7 @@ const server = http.createServer((req, res) => {// Forgot this as well
 
     else{
         res.writeHead(404, {
-            "content-type" : "error"
+            "content-type" : "application/json"
         });
         res.end(JSON.stringify({"status" : "404"}))
     }
