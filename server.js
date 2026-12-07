@@ -1,3 +1,4 @@
+const { error } = require('node:console');
 const http = require('node:http') // forgot from here : (
 const { Server } = require('node:http');
 const { json } = require('node:stream/consumers');
@@ -7,6 +8,8 @@ const host = '127.0.0.1'
 // Server.listen(host, (req,res) =>{ \\ Initially written
 //     req.send("Port is listening");
 // })
+
+let str = "";
 
 const notes = [
     {
@@ -34,29 +37,30 @@ const server = http.createServer((req, res) => {// Forgot this as well
         res.writeHead(200, {
             'content-type' : 'application/json'
         }) // Did not know this as well.
-        res.end({'status' : 'Ok'});
+        res.end(JSON.stringify({'status' : 'Ok'}));
     }
 
     else if(url === '/notes'){ // Got This much now
-        if(req.method(http.get) == true){
+        if(req.method(http.get) === true){
             res.writeHead(200, {
-                'content-type' : 'json/application'
+                'content-type' : 'application/json'
             })
-            res.end({'status' : 'Ok'});
+            res.end(notes);
         }
 
-        else{
-            try{
-                req.on('data', () => {
-
+        else if(req.method(http.post) === true){
+                req.on('data', (data) => { // req.on is an event handler.... 'data' triggers req.on whenever data is sent and 'end' triggers req.on at the end of said data parsing
+                    str = JSON.parse(data);
                 }).on('end', () => {
+                    try{
+                        if(str === "") throw new error("String is Empty!");
 
+                        notes.append(str);
+                    }
+                    catch(error){
+                        console.log(`Error : ${error}`);
+                    }
                 })
-            }
-            catch(error){
-                res.setHeader(400);
-                console.log(`Error : ${error}`)
-            }
         }
     }
 
