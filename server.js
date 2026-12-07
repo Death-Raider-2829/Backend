@@ -19,7 +19,7 @@ const notes = [ // Had thought ids started from 0
         "text" : "Note 2"
     },
     {
-        "id" : 3,
+        "id" : 2,
         "text" : "Note 3"
     },
 ];
@@ -62,16 +62,17 @@ const server = http.createServer((req, res) => {// Forgot this as well
 
                         if(sentData.text == undefined) throw new Error("Data structuring is wrong");
                         if(Object.keys(sentData).length != 1) throw new Error("Data sent has more fields than Expected");
-                        if(sentData.text === 'string' || sentData.text.trim != "") throw new Error("Data is not in desired format");
+                        if(typeof(sentData.text) === "string" || sentData.text.trim() != "") throw new Error("Data is not in desired format");
                         
-                        notes.push({
+                        const newData = {
                             "id" : notes.length,
                             "text" : sentData.text
-                        });
+                        }
+                        notes.push();
                         res.writeHead(201,{
                             "content-type" : "application/json"
                         });
-                        res.end(JSON.stringify(notes)); // Whenever ending a response with some message or data always stringify it.
+                        res.end(JSON.stringify(newData)); // Whenever ending a response with some message or data always stringify it.
                     }
                     catch(error){
                         res.writeHead(400, {
