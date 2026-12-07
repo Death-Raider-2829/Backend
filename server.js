@@ -63,7 +63,7 @@ const server = http.createServer((req, res) => {// Forgot this as well
 
                         if(sentData.text == undefined) throw new Error("Data structuring is wrong");
                         if(Object.keys(sentData).length != 1) throw new Error("Data sent has more fields than Expected");
-                        if(typeof sentData.text !== "string" || sentData.text.trim() != "") throw new Error("Data is not in desired format");
+                        if(typeof sentData.text !== "string" || sentData.text.trim() == "") throw new Error("Data is not in desired format");
                         
                         const newData = {
                             "id" : newId,
