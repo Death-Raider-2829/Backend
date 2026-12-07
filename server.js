@@ -9,7 +9,19 @@ const host = '127.0.0.1'
 // })
 
 const notes = [
-    "Note 1", "Note 2", "Note 3"
+    {
+        "id" : "1",
+        "desc" : "Note 1"
+    },
+    
+    {
+        "id" : "2",
+        "desc" : "Note 2"
+    },
+    {
+        "id" : "3",
+        "desc" : "Note 3"
+    },
 ];
 
 const server = http.createServer((req, res) => {// Forgot this as well
@@ -18,18 +30,39 @@ const server = http.createServer((req, res) => {// Forgot this as well
 
 
     if(url === '/health'){
-        res.statusCode = 200 // Had to see the syntax. Although ik 100 is information. 200 is ok or success. 300 is redirection. 400 is error and 500 is client server side error. When I mean numbers I mean ranges.
+        // Had to see the syntax. Although ik 100 is information. 200 is ok or success. 300 is redirection. 400 is error and 500 is client server side error. When I mean numbers I mean ranges.
         res.writeHead(200, {
             'content-type' : 'application/json'
         }) // Did not know this as well.
-        res.end();
+        res.end({'status' : 'Ok'});
     }
 
-    else if(url === '/notes'){
+    else if(url === '/notes'){ // Got This much now
+        if(req.method(http.get) == true){
+            res.writeHead(200, {
+                'content-type' : 'json/application'
+            })
+            res.end({'status' : 'Ok'});
+        }
 
-        res.end(JSON.stringify(notes)); // As said earlier data is sent over as a string.
+        else{
+            try{
+                req.on('data', () => {
+
+                }).on('end', () => {
+
+                })
+            }
+            catch(error){
+                res.setHeader(400);
+                console.log(`Error : ${error}`)
+            }
+        }
     }
 
+    else{
+        res.setHeader(401);
+    }
     // Do not know the last post request as well
 })
 
