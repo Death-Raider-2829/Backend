@@ -41,14 +41,14 @@ const server = http.createServer((req, res) => {// Forgot this as well
     }
 
     else if(url === '/notes'){ // Got This much now
-        if(req.method(http.get) === true){
+        if(req.method === 'GET'){// req.method() gets the HTTP method used and returns it as a String. It is not a function but a property of req object
             res.writeHead(200, {
                 'content-type' : 'application/json'
             })
             res.end(notes);
         }
 
-        else if(req.method(http.post) === true){
+        else if(req.method === 'POST'){
                 req.on('data', (data) => { // req.on is an event handler.... 'data' triggers req.on whenever data is sent and 'end' triggers req.on at the end of said data parsing
                     str = JSON.parse(data);
                 }).on('end', () => {
