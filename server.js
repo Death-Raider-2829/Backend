@@ -1,7 +1,8 @@
+import { isKeyObject, isNumberObject } from 'node:util/types';
+
 const http = require('node:http') // forgot from here : (
 const { Server } = require('node:http');
 const { json } = require('node:stream/consumers');
-const { snapshot } = require('node:test');
 
 const host = '127.0.0.1'
 
@@ -61,24 +62,24 @@ const server = http.createServer((req, res) => {// Forgot this as well
                         
                         let sentData = JSON.parse(str);
 
-                        if(sentData == {}) throw new Error("Data sent is Empty");
-                        if(sentData.id == undefined || sentData.text == undefined) throw new Error("Data structuring is wrong");
-                        if(Object.keys(sentData).length != 2) throw new Error("Data sent has more fields than Expected"); 
+                        if(sentData.text == undefined) throw new Error("Data structuring is wrong");
+                        if(Object.keys(sentData).length != 1) throw new Error("Data sent has more fields than Expected");
+                        if(isNumberObject(sentData) || isKeyObject(sentData)) throw new Error("Data is not in desired format");
                         
                         notes.push({
-                            "id" : sentData.id,
+                            "id" : notes.length,
                             "text" : sentData.text
                         });
                         res.writeHead(201,{
                             "content-type" : "application/json"
                         });
-                        res.end('Push Successful');
+                        res.end(JSON.stringify('Push Successful')); // Whenever ending a response with some message or data always stringify it.
                     }
                     catch(error){
                         res.writeHead(400, {
                             "content-type" : "application/json"
                         });
-                        res.end(JSON.stringify({"status" : "401"}))
+                        res.end(JSON.stringify({"Error" : `${error}`}))
                         console.log(`Error : ${error}`);
 
                     }
@@ -90,7 +91,12 @@ const server = http.createServer((req, res) => {// Forgot this as well
         res.writeHead(404, {
             "content-type" : "application/json"
         });
-        res.end(JSON.stringify({"status" : "404"}))
+        res.end(JSON.stringify({"Error" : "Not Found"}))
+        { // Is this Server Side Rendering?
+            <>
+            <h1>Page Not Found</h1>
+            </>
+        }
     }
     // Do not know the last post request as well
 })
